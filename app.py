@@ -14,11 +14,12 @@ load_dotenv()
 
 # CONFIG
 EMBED_MODEL    = "hf.co/CompendiumLabs/bge-base-en-v1.5-gguf"
-CHAT_MODEL     = "openai/gpt-oss-120b" # "qwen/qwen3-32b" 
+CHAT_MODEL     = "llama-3.3-70b-versatile"
 COLLECTION     = "concalls"
 TOP_K          = 5
 CHROMA_PATH    = "./chroma_db"
 LOG_PATH       = "./weblogs.jsonl"
+DEBUG_LOG_PATH = "./debug_logs.jsonl"
 HISTORY_WINDOW = 6
 
 app = Flask(__name__, static_folder=".")
@@ -48,8 +49,9 @@ COMPANY_CONTEXT = {
     }
 }
 
+
 def company_context_str(company):
-    c = COMPANY_CONTEXT.get(company.upper())
+    c = COMPANY_CONTEXT.get(company.upper() if company else "")
     if not c:
         return ""
     return f"""{c['name']}
@@ -57,14 +59,25 @@ def company_context_str(company):
 - Buyers: {c['buyers']}
 - Exposures: {c['exposures']}"""
 
+
 def get_embedding(text):
     response = ollama.embeddings(model=EMBED_MODEL, prompt=text)
     return response["embedding"]
 
-def build_filter(company=None):
-    if company:
-        return {"company": {"$eq": company.upper()}}
-    return None
+
+def enrich_followup(question: str, history: list) -> str:
+    """
+    If the question is a short follow-up (under 8 words, no company/quarter mentioned),
+    prepend the previous user question for context before decomposition.
+    """
+    words = question.strip().split()
+    if len(words) <= 8 and history:
+        # Find last user message
+        for msg in reversed(history):
+            if msg["role"] == "user":
+                return f"Context from previous question: '{msg['content']}'\nFollow-up question: {question}"
+    return question
+
 
 def log_query(question, filters, chunks_meta, answer):
     entry = {
@@ -80,9 +93,26 @@ def log_query(question, filters, chunks_meta, answer):
     with open(LOG_PATH, "a") as f:
         f.write(json.dumps(entry) + "\n")
 
+
+def log_debug(question, enriched_question, decomposition, system_prompt, messages, answer):
+    """Logs everything that goes into the LLM for a given query."""
+    entry = {
+        "timestamp": datetime.now().isoformat(),
+        "original_question": question,
+        "enriched_question": enriched_question,
+        "decomposition": decomposition,
+        "system_prompt": system_prompt,
+        "full_messages": messages,
+        "answer": answer
+    }
+    with open(DEBUG_LOG_PATH, "a") as f:
+        f.write(json.dumps(entry) + "\n")
+
+
 @app.route("/")
 def index():
     return send_from_directory(".", "index.html")
+
 
 @app.route("/company/<name>", methods=["GET"])
 def company_info(name):
@@ -90,7 +120,6 @@ def company_info(name):
     ctx = COMPANY_CONTEXT.get(company)
     if not ctx:
         return jsonify({"error": "Company not found"}), 404
-
     fin = load_financials_json(company, years=3)
     return jsonify({
         "name": ctx["name"],
@@ -100,12 +129,14 @@ def company_info(name):
         "financials": fin
     })
 
+
 @app.route("/new_chat", methods=["POST"])
 def new_chat():
     session_id = request.json.get("session_id", "default")
     if session_id in sessions:
         del sessions[session_id]
     return jsonify({"status": "cleared"})
+
 
 @app.route("/query", methods=["POST"])
 def query():
@@ -118,22 +149,32 @@ def query():
         return jsonify({"error": "Question is required"}), 400
 
     try:
-        chroma_client  = chromadb.PersistentClient(path=CHROMA_PATH)
-        collection     = chroma_client.get_collection(COLLECTION)
+        chroma_client = chromadb.PersistentClient(path=CHROMA_PATH)
+        collection    = chroma_client.get_collection(COLLECTION)
 
-        # Pull available quarters so decomposer never hallucinates a missing quarter
+        # Session history
+        if session_id not in sessions:
+            sessions[session_id] = []
+        history = sessions[session_id]
+
+        # Fix 1: Enrich follow-up queries with prior context
+        enriched_question = enrich_followup(question, history)
+
+        # Available quarters for decomposer
         available_quarters = get_available_quarters(collection)
 
-        # Decompose query into sub-queries with hard filters
-        decomposition  = decompose_query(question, available_quarters=available_quarters, ui_company=company) # type: ignore
-        sub_queries    = decomposition.get("sub_queries", [])
+        # Decompose into sub-queries with hard filters
+        decomposition = decompose_query(
+            enriched_question,
+            available_quarters=available_quarters,
+            ui_company=company
+        )
+        sub_queries = decomposition.get("sub_queries", [])
 
+        # Retrieve chunks per sub-query
         seen_ids   = set()
         all_chunks = []
         all_metas  = []
-
-        for sq in sub_queries:
-            print(f"Sub-query: {sq}")
 
         for sq in sub_queries:
             sq_embedding = get_embedding(sq["question"])
@@ -146,10 +187,10 @@ def query():
                 sq_results = collection.query(
                     query_embeddings=[sq_embedding],
                     n_results=TOP_K,
-                    where=sq_filter if sq_filter else None, # type: ignore
+                    where=sq_filter if sq_filter else None,
                     include=["documents", "metadatas", "distances"]
                 )
-                for doc, meta in zip(sq_results["documents"][0], sq_results["metadatas"][0]): # type: ignore
+                for doc, meta in zip(sq_results["documents"][0], sq_results["metadatas"][0]):
                     chunk_id = f"{meta['company']}_{meta['quarter']}_{meta['year']}_{meta['chunk_index']}"
                     if chunk_id not in seen_ids:
                         seen_ids.add(chunk_id)
@@ -160,31 +201,14 @@ def query():
 
         if not all_chunks:
             transcript_context = "No transcript data available."
-            all_metas = []
         else:
             transcript_context = ""
             for chunk, meta in zip(all_chunks, all_metas):
                 transcript_context += f"[{meta['company']} {meta['quarter']} {meta['year']}]\n{chunk}\n\n"
 
         context_company = company or (sub_queries[0].get("company") if sub_queries else None)
-
-        chunks    = sq_results["documents"][0] # type: ignore
-        metadatas = sq_results["metadatas"][0] # type: ignore
-
-        if not chunks:
-            transcript_context = "No transcript data available."
-            metadatas = []
-        else:
-            transcript_context = ""
-            for chunk, meta in zip(chunks, metadatas):
-                transcript_context += f"[{meta['company']} {meta['quarter']} {meta['year']}]\n{chunk}\n\n"
-
         fin_context     = load_financials(context_company) if context_company else ""
         co_context      = company_context_str(context_company) if context_company else ""
-
-        print(f"Total chunks retrieved: {len(all_chunks)}")
-        for m in all_metas:
-            print(f"  {m['company']} {m['quarter']} {m['year']} chunk {m['chunk_index']}")
 
         system_prompt = f"""You are a senior financial analyst specializing in Indian equities.
 
@@ -194,15 +218,19 @@ ANSWER FORMAT RULES — follow strictly:
 - Use this structure where relevant: [Topic]: [What was said] → [What actually happened]
 - Cite quarter inline e.g. (Q2 2026) not in a separate sentence
 - No preamble, no "based on the excerpts", no summary paragraph at the end
-- If data is missing, one line: "Not covered in available transcripts." But if its a generic question about the company, try to answer using financials and company context, use your LLM engine to understand the business.
+- If data is missing, one line: "Not covered in available transcripts."
 - Numbers over words always
 
 HALLUCINATION GUARDRAIL — critical:
 - If you cite a specific number, it must appear in the provided transcript excerpts or financials below
-- If you cannot find a number in the provided data, say "data not available in transcripts" — do not invent it
+- If you cannot find a number in the provided data, say "data not available in transcripts" — do not invent it. But do use your reasoning to understand a business question, dont always keep bluriting out "data not available in transcripts" for every question. Use the data you have to reason about the question and provide insights, even if you dont have the exact number. The key is to be insightful and helpful, not just to regurgitate numbers.
 - Never blend data from different time periods into a single causal narrative
-- Understand the difference between "what management said" and "what actually happened" — use only the former to answer questions about management commentary, and only the latter to answer questions about outcomes
-- Try to build a story around the business, a narrative, a global macro view — not just pull out isolated facts. Use the financials and company context to inform this narrative.
+
+TEMPORAL CONTEXT:
+- Concalls are ordered chronologically. Q1 is Apr-Jun, Q2 is Jul-Sep, Q3 is Oct-Dec, Q4 is Jan-Mar
+- FY26 = April 2025 to March 2026. Q1 FY26 = Apr-Jun 2025, Q2 FY26 = Jul-Sep 2025 etc.
+- When comparing quarters, respect chronological order and note direction of change
+
 {co_context}
 
 {fin_context}
@@ -210,10 +238,6 @@ HALLUCINATION GUARDRAIL — critical:
 TRANSCRIPT EXCERPTS:
 {transcript_context}"""
 
-        if session_id not in sessions:
-            sessions[session_id] = []
-
-        history  = sessions[session_id]
         messages = (
             [{"role": "system", "content": system_prompt}]
             + history[-HISTORY_WINDOW:]
@@ -227,20 +251,26 @@ TRANSCRIPT EXCERPTS:
 
         answer = response.choices[0].message.content
 
+        # Update history
         history.append({"role": "user",      "content": question})
         history.append({"role": "assistant", "content": answer})
 
         sources = [
             {"company": m["company"], "quarter": m["quarter"], "year": m["year"]}
-            for m in metadatas
+            for m in all_metas
         ]
 
-        log_query(question, {"company": company}, metadatas, answer)
+        # Standard log
+        log_query(question, {"company": company}, all_metas, answer)
+
+        # Debug log — everything that went into the LLM
+        log_debug(question, enriched_question, decomposition, system_prompt, messages, answer)
 
         return jsonify({"answer": answer, "sources": sources})
 
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=False)
