@@ -1,0 +1,11 @@
+# Ask across all companies
+python query_concalls.py "What did management say about margins?"
+
+# Filter by company
+python query_concalls.py "What are the growth targets?" -c PRIVI
+
+# Filter by company and quarter
+python query_concalls.py "What risks were mentioned?" -c MARKS -q Q3
+
+# Filter by year
+python query_concalls.py "How did revenue perform?" -y 2025

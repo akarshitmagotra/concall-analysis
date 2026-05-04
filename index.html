@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Concall Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --border: #2a2a2a;
+    --accent: #c8ff00;
+    --text: #e8e8e8;
+    --muted: #666;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; display: flex; flex-direction: column; }
+
+  header { border-bottom: 1px solid var(--border); padding: 20px 40px; display: flex; align-items: center; gap: 12px; }
+  .logo-mark { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; }
+  header h1 { font-family: var(--mono); font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+  .header-actions { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+  .new-chat-btn { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; padding: 7px 14px; background: transparent; border: 1px solid var(--border); color: var(--muted); cursor: pointer; transition: all 0.15s; }
+  .new-chat-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  main { flex: 1; max-width: 900px; margin: 0 auto; width: 100%; padding: 48px 40px 160px; }
+
+  .headline { font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 10px; }
+  h2 { font-size: 26px; font-weight: 300; line-height: 1.3; margin-bottom: 36px; }
+
+  /* Filter row */
+  .filter-row { display: flex; gap: 10px; margin-bottom: 28px; flex-wrap: wrap; }
+  .filter-btn { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; padding: 8px 16px; background: transparent; border: 1px solid var(--border); color: var(--muted); cursor: pointer; transition: all 0.15s; text-transform: uppercase; }
+  .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .filter-btn.active { background: var(--accent); border-color: var(--accent); color: #000; font-weight: 600; }
+
+  /* Company card */
+  .company-card { display: none; background: var(--surface); border: 1px solid var(--border); border-top: 2px solid var(--accent); margin-bottom: 28px; animation: fadeIn 0.2s ease; }
+  .company-card.visible { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card-header { padding: 16px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .card-name { font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+  .card-body { padding: 20px 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .card-section-title { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .card-section-text { font-size: 13px; font-weight: 300; line-height: 1.7; color: var(--text); }
+  .card-financials { grid-column: 1 / -1; border-top: 1px solid var(--border); padding-top: 16px; }
+  .card-financials pre { font-family: var(--mono); font-size: 11px; color: var(--text); line-height: 1.8; white-space: pre-wrap; overflow-x: auto; }
+
+  /* Chat history */
+  .chat-history { display: flex; flex-direction: column; gap: 20px; margin-bottom: 24px; }
+  .chat-entry { display: flex; flex-direction: column; gap: 6px; }
+  .chat-question { font-family: var(--mono); font-size: 12px; color: var(--accent); padding: 10px 16px; border-left: 2px solid var(--accent); background: rgba(200,255,0,0.04); }
+  .chat-answer { background: var(--surface); border: 1px solid var(--border); padding: 20px 24px; font-size: 14px; font-weight: 300; line-height: 1.8; white-space: pre-wrap; }
+  .chat-sources { display: flex; gap: 6px; flex-wrap: wrap; padding-top: 6px; }
+  .source-tag { font-family: var(--mono); font-size: 10px; padding: 3px 8px; border: 1px solid var(--border); color: var(--muted); }
+
+  /* Input box */
+  .query-box { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg); border-top: 1px solid var(--border); padding: 20px 40px; }
+  .query-inner { max-width: 900px; margin: 0 auto; }
+  .input-row { display: flex; gap: 12px; }
+  textarea { flex: 1; background: var(--surface); border: 1px solid var(--border); color: var(--text); font-family: var(--sans); font-size: 14px; font-weight: 300; padding: 14px 16px; resize: none; height: 72px; outline: none; transition: border-color 0.15s; line-height: 1.6; }
+  textarea::placeholder { color: var(--muted); }
+  textarea:focus { border-color: var(--accent); }
+  button.submit { background: var(--accent); border: none; color: #000; font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; padding: 0 24px; cursor: pointer; transition: opacity 0.15s; white-space: nowrap; }
+  button.submit:hover { opacity: 0.85; }
+  button.submit:disabled { opacity: 0.4; cursor: not-allowed; }
+  .status-bar { font-family: var(--mono); font-size: 11px; color: var(--muted); padding-top: 10px; min-height: 24px; display: flex; align-items: center; gap: 8px; }
+  .dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+  .fin-tables { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .fin-table-block h4 { font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .fin-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 11px; }
+  .fin-table th { text-align: right; color: var(--muted); padding: 4px 10px; border-bottom: 1px solid var(--border); font-weight: 400; }
+  .fin-table th:first-child { text-align: left; }
+  .fin-table td { text-align: right; padding: 5px 10px; color: var(--text); border-bottom: 1px solid #1e1e1e; }
+  .fin-table td:first-child { text-align: left; color: var(--muted); }
+  .fin-table tr:last-child td { border-bottom: none; }
+  .fin-table tr:hover td { background: rgba(255,255,255,0.02); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark"></div>
+  <h1>Concall Intelligence</h1>
+  <div class="header-actions">
+    <button class="new-chat-btn" onclick="startNewChat()">+ New Chat</button>
+  </div>
+</header>
+
+<main>
+  <p class="headline">Query Engine</p>
+  <h2>Research Indian equities<br/>through concalls & financials</h2>
+
+  <div class="filter-row" id="companyFilters">
+    <button class="filter-btn active" data-company="">All Companies</button>
+    <button class="filter-btn" data-company="PRIVI">Privi</button>
+    <button class="filter-btn" data-company="MANORAMA">Manorama</button>
+    <button class="filter-btn" data-company="MARKS">Marksans</button>
+  </div>
+
+  <!-- Company card -->
+  <div class="company-card" id="companyCard">
+    <div class="card-header">
+      <span class="card-name" id="cardName"></span>
+    </div>
+    <div class="card-body">
+      <div>
+        <div class="card-section-title">What it does</div>
+        <div class="card-section-text" id="cardWhat"></div>
+      </div>
+      <div>
+        <div class="card-section-title">Buyers</div>
+        <div class="card-section-text" id="cardBuyers"></div>
+      </div>
+      <div style="grid-column: 1/-1;">
+        <div class="card-section-title">Exposures & margin drivers</div>
+        <div class="card-section-text" id="cardExposures"></div>
+      </div>
+      <div class="card-financials">
+        <div class="card-section-title" style="margin-bottom:12px">Financials (last 3 years · ₹ Cr)</div>
+        <div id="cardFinancials"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-history" id="chatHistory"></div>
+</main>
+
+<div class="query-box">
+  <div class="query-inner">
+    <div class="input-row">
+      <textarea id="question" placeholder="Ask about margins, management outlook, capital allocation..."></textarea>
+      <button class="submit" id="submitBtn" onclick="runQuery()">Ask →</button>
+    </div>
+    <div class="status-bar" id="statusBar"></div>
+  </div>
+</div>
+
+<script>
+  const sessionId = 'session_' + Math.random().toString(36).substr(2, 9);
+  let selectedCompany = "";
+
+  document.querySelectorAll(".filter-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      selectedCompany = btn.dataset.company;
+      selectedCompany ? loadCompanyCard(selectedCompany) : hideCompanyCard();
+    });
+  });
+
+  document.getElementById("question").addEventListener("keydown", e => {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); runQuery(); }
+  });
+
+  async function loadCompanyCard(company) {
+    const card = document.getElementById("companyCard");
+    card.classList.remove("visible");
+    try {
+      const res  = await fetch(`/company/${company}`);
+      const data = await res.json();
+      if (data.error) return;
+      document.getElementById("cardName").textContent      = data.name;
+      document.getElementById("cardWhat").textContent      = data.what;
+      document.getElementById("cardBuyers").textContent    = data.buyers;
+      document.getElementById("cardExposures").textContent = data.exposures;
+
+      const fin = data.financials;
+      const container = document.getElementById("cardFinancials");
+      container.innerHTML = "";
+
+      if (fin && fin.sections) {
+        const grid = document.createElement("div");
+        grid.className = "fin-tables";
+
+        fin.sections.forEach(section => {
+          const block = document.createElement("div");
+          block.className = "fin-table-block";
+          block.innerHTML = `<h4>${section.title}</h4>`;
+
+          const table = document.createElement("table");
+          table.className = "fin-table";
+
+          const thead = document.createElement("thead");
+          thead.innerHTML = `<tr><th>Metric</th>${fin.years.map(y => `<th>${y}</th>`).join("")}</tr>`;
+          table.appendChild(thead);
+
+          const tbody = document.createElement("tbody");
+          section.rows.forEach(row => {
+            const tr = document.createElement("tr");
+            const vals = row.values.map(v =>
+              v !== null ? `<td>${v}${row.suffix || ""}</td>` : `<td style="color:var(--muted)">—</td>`
+            ).join("");
+            tr.innerHTML = `<td>${row.label}</td>${vals}`;
+            tbody.appendChild(tr);
+          });
+          table.appendChild(tbody);
+          block.appendChild(table);
+          grid.appendChild(block);
+        });
+        container.appendChild(grid);
+      }
+      card.classList.add("visible");
+    } catch(e) { console.error(e); }
+  }
+
+  function hideCompanyCard() {
+    document.getElementById("companyCard").classList.remove("visible");
+  }
+
+  async function startNewChat() {
+    await fetch("/new_chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ session_id: sessionId })
+    });
+    document.getElementById("chatHistory").innerHTML = "";
+    document.getElementById("statusBar").textContent = "";
+  }
+
+  function appendEntry(question, answer, sources) {
+    const history = document.getElementById("chatHistory");
+    const unique  = [...new Map(sources.map(s => [`${s.company}-${s.quarter}-${s.year}`, s])).values()];
+    const tags    = unique.map(s => `<span class="source-tag">${s.company} ${s.quarter} ${s.year}</span>`).join("");
+    const entry   = document.createElement("div");
+    entry.className = "chat-entry";
+    entry.innerHTML = `
+      <div class="chat-question">${question}</div>
+      <div class="chat-answer">${answer}</div>
+      <div class="chat-sources">${tags}</div>
+    `;
+    history.appendChild(entry);
+    entry.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  async function runQuery() {
+    const question = document.getElementById("question").value.trim();
+    if (!question) return;
+    const btn    = document.getElementById("submitBtn");
+    const status = document.getElementById("statusBar");
+    btn.disabled = true;
+    document.getElementById("question").value = "";
+    status.innerHTML = '<div class="dot"></div> Retrieving & generating...';
+    try {
+      const res  = await fetch("/query", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question, company: selectedCompany, session_id: sessionId })
+      });
+      const data = await res.json();
+      status.textContent = "";
+      appendEntry(question, data.error ? `Error: ${data.error}` : data.answer, data.sources || []);
+    } catch(err) {
+      status.textContent = "Error connecting to server.";
+    } finally {
+      btn.disabled = false;
+    }
+  }
+</script>
+</body>
+</html>
