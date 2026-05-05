@@ -7,7 +7,7 @@ from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 from groq import Groq
 from dotenv import load_dotenv
-from financials import load_financials, load_financials_json
+from financials import load_financials, load_financials_json, load_quarterly_text
 from query_decomposer import decompose_query, build_chroma_filter, get_available_quarters
 
 load_dotenv()
@@ -208,6 +208,7 @@ def query():
 
         context_company = company or (sub_queries[0].get("company") if sub_queries else None)
         fin_context     = load_financials(context_company) if context_company else ""
+        quarterly_context = load_quarterly_text(context_company) if context_company else ""
         co_context      = company_context_str(context_company) if context_company else ""
 
         system_prompt = f"""You are a senior financial analyst specializing in Indian equities.
@@ -218,12 +219,12 @@ ANSWER FORMAT RULES — follow strictly:
 - Use this structure where relevant: [Topic]: [What was said] → [What actually happened]
 - Cite quarter inline e.g. (Q2 2026) not in a separate sentence
 - No preamble, no "based on the excerpts", no summary paragraph at the end
-- If data is missing, one line: "Not covered in available transcripts."
+- If exact figures are missing, reason from available data and clearly state what is inferred vs directly cited. Only say "Not covered in available transcripts." if there is genuinely zero relevant information.
 - Numbers over words always
 
 HALLUCINATION GUARDRAIL — critical:
 - If you cite a specific number, it must appear in the provided transcript excerpts or financials below
-- If you cannot find a number in the provided data, say "data not available in transcripts" — do not invent it. But do use your reasoning to understand a business question, dont always keep bluriting out "data not available in transcripts" for every question. Use the data you have to reason about the question and provide insights, even if you dont have the exact number. The key is to be insightful and helpful, not just to regurgitate numbers.
+- If you cannot find a number in the provided data, say "data not available in transcripts" — do not invent it
 - Never blend data from different time periods into a single causal narrative
 
 TEMPORAL CONTEXT:
@@ -234,6 +235,8 @@ TEMPORAL CONTEXT:
 {co_context}
 
 {fin_context}
+
+{quarterly_context}
 
 TRANSCRIPT EXCERPTS:
 {transcript_context}"""

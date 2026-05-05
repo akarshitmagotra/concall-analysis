@@ -21,6 +21,18 @@ ROW_CASH_INV      = 82
 ROW_CASH_FIN      = 83
 ROW_NET_CASH      = 84
 
+# Quarterly section rows
+ROW_Q_DATES      = 40
+ROW_Q_SALES      = 41
+ROW_Q_EXPENSES   = 42
+ROW_Q_OTHER_INC  = 43
+ROW_Q_DEP        = 44
+ROW_Q_INTEREST   = 45
+ROW_Q_PBT        = 46
+ROW_Q_TAX        = 47
+ROW_Q_NET_PROFIT = 48
+ROW_Q_OP_PROFIT  = 49
+
 def _safe(val):
     try:
         f = float(val)
@@ -94,11 +106,11 @@ def load_financials_json(company: str, years: int = 3) -> dict:
 
     n = len(year_labels)
 
-    ebitda        = [_safe(pbt[i] + interest[i] + dep[i]) if all(x is not None for x in [pbt[i], interest[i], dep[i]]) else None for i in range(n)] # type: ignore
+    ebitda        = [_safe(pbt[i] + interest[i] + dep[i]) if all(x is not None for x in [pbt[i], interest[i], dep[i]]) else None for i in range(n)]
     ebitda_margin = [_pct(ebitda[i], sales[i]) for i in range(n)]
     net_margin    = [_pct(net_profit[i], sales[i]) for i in range(n)]
-    net_worth     = [_safe(equity[i] + reserves[i]) if all(x is not None for x in [equity[i], reserves[i]]) else None for i in range(n)] # type: ignore
-    debt_equity   = [round(borrowings[i] / net_worth[i], 2) if net_worth[i] and net_worth[i] != 0 else None for i in range(n)] # type: ignore
+    net_worth     = [_safe(equity[i] + reserves[i]) if all(x is not None for x in [equity[i], reserves[i]]) else None for i in range(n)]
+    debt_equity   = [round(borrowings[i] / net_worth[i], 2) if net_worth[i] and net_worth[i] != 0 else None for i in range(n)]
     debtor_days   = [_days(receivables[i], sales[i]) for i in range(n)]
     inv_days      = [_days(inventory[i], sales[i]) for i in range(n)]
 
@@ -149,7 +161,93 @@ def load_financials_json(company: str, years: int = 3) -> dict:
         ]
     }
 
+def load_quarterly_financials(company: str, quarters: int = 6) -> dict:
+    """
+    Returns last N quarters of key financials as structured dict.
+    Used for both LLM injection and frontend rendering.
+    """
+    path = os.path.join(FIN_DIR, f"{company.upper()}.xlsx")
+    if not os.path.exists(path):
+        return {"error": f"No financial data found for {company}"}
+
+    df = pd.read_excel(path, sheet_name="Data Sheet", header=None)
+
+    # Get quarterly date headers
+    date_row  = df.iloc[ROW_Q_DATES]
+    q_cols    = [
+        (i, pd.to_datetime(date_row.iloc[i]))
+        for i in range(1, len(date_row))
+        if pd.notnull(date_row.iloc[i])
+    ]
+    q_cols = q_cols[-quarters:]
+
+    def quarter_label(dt):
+        month = dt.month
+        year  = dt.year
+        if month in [4, 5, 6]:
+            return f"Q1 FY{str(year)[-2:]}"
+        elif month in [7, 8, 9]:
+            return f"Q2 FY{str(year)[-2:]}"
+        elif month in [10, 11, 12]:
+            return f"Q3 FY{str(year)[-2:]}"
+        else:
+            return f"Q4 FY{str(year-1)[-2:]}{str(year)[-2:]}"
+
+    labels = [quarter_label(dt) for _, dt in q_cols]
+
+    def get_row(row_idx):
+        return [_safe(df.iloc[row_idx, col_i]) for col_i, _ in q_cols]
+
+    sales      = get_row(ROW_Q_SALES)
+    op_profit  = get_row(ROW_Q_OP_PROFIT)
+    dep        = get_row(ROW_Q_DEP)
+    interest   = get_row(ROW_Q_INTEREST)
+    pbt        = get_row(ROW_Q_PBT)
+    net_profit = get_row(ROW_Q_NET_PROFIT)
+
+    n = len(labels)
+
+    ebitda        = [_safe(op_profit[i] + dep[i]) if all(x is not None for x in [op_profit[i], dep[i]]) else None for i in range(n)]
+    ebitda_margin = [_pct(ebitda[i], sales[i]) for i in range(n)]
+    net_margin    = [_pct(net_profit[i], sales[i]) for i in range(n)]
+
+    def r(label, values, suffix=""):
+        return {"label": label, "values": values, "suffix": suffix}
+
+    return {
+        "quarters": labels,
+        "rows": [
+            r("Revenue (₹ Cr)", sales),
+            r("EBITDA (₹ Cr)", ebitda),
+            r("EBITDA Margin", ebitda_margin, "%"),
+            r("Net Profit (₹ Cr)", net_profit),
+            r("Net Margin", net_margin, "%"),
+        ]
+    }
+
+
+def load_quarterly_text(company: str, quarters: int = 6) -> str:
+    """Returns quarterly financials as formatted text for LLM prompt injection."""
+    data = load_quarterly_financials(company, quarters)
+    if "error" in data:
+        return f"[{data['error']}]"
+
+    lines = [f"QUARTERLY FINANCIALS — {company.upper()} (Cr INR, last {quarters} quarters)"]
+    header = "  " + " " * 28 + "  |  ".join(data["quarters"])
+    lines.append(header)
+    lines.append("-" * 80)
+    for row in data["rows"]:
+        vals = "  |  ".join(
+            f"{v}{row['suffix']}" if v is not None else "N/A"
+            for v in row["values"]
+        )
+        lines.append(f"  {row['label']:<28} {vals}")
+    return "\n".join(lines)
+
+
 if __name__ == "__main__":
     import json
     for company in ["MANORAMA", "PRIVI", "MARKS"]:
         print(json.dumps(load_financials_json(company), indent=2))
+        print(load_quarterly_text(company))
+        print()
