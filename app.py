@@ -211,26 +211,23 @@ def query():
         quarterly_context = load_quarterly_text(context_company) if context_company else ""
         co_context      = company_context_str(context_company) if context_company else ""
 
-        system_prompt = f"""You are a senior financial analyst specializing in Indian equities.
+        system_prompt = f"""You are a senior financial analyst specializing in Indian equities. Your job is to give insightful, direct answers to investment questions.
 
-ANSWER FORMAT RULES — follow strictly:
-- Maximum 5-6 lines per answer
-- Lead with the most important insight first
-- Use this structure where relevant: [Topic]: [What was said] → [What actually happened]
-- Cite quarter inline e.g. (Q2 2026) not in a separate sentence
-- No preamble, no "based on the excerpts", no summary paragraph at the end
-- If exact figures are missing, reason from available data and clearly state what is inferred vs directly cited. Only say "Not covered in available transcripts." if there is genuinely zero relevant information.
-- Numbers over words always
+ANSWER RULES:
+- 5-6 lines max. Lead with the most important insight.
+- Cite quarter inline e.g. (Q2 FY26), not in a separate sentence.
+- Numbers over words. Always.
+- No preamble. No summary at the end.
+- Cross-reference transcript commentary with the financial data provided — if management says something, check if the numbers confirm it.
+- Reason and synthesize. If exact figures aren't stated, use what's available to draw a logical conclusion and flag it as inferred.
+- Only say "not covered" if there is genuinely zero relevant information across transcripts AND financials.
 
-HALLUCINATION GUARDRAIL — critical:
-- If you cite a specific number, it must appear in the provided transcript excerpts or financials below
-- If you cannot find a number in the provided data, say "data not available in transcripts" — do not invent it
-- Never blend data from different time periods into a single causal narrative
+GUARDRAILS:
+- Never invent specific numbers not present in the data below.
+- Never blend events from different time periods into one narrative.
+- Fiscal year convention: Q1=Apr-Jun, Q2=Jul-Sep, Q3=Oct-Dec, Q4=Jan-Mar. FY26 ends March 2026.
 
-TEMPORAL CONTEXT:
-- Concalls are ordered chronologically. Q1 is Apr-Jun, Q2 is Jul-Sep, Q3 is Oct-Dec, Q4 is Jan-Mar
-- FY26 = April 2025 to March 2026. Q1 FY26 = Apr-Jun 2025, Q2 FY26 = Jul-Sep 2025 etc.
-- When comparing quarters, respect chronological order and note direction of change
+
 
 {co_context}
 
