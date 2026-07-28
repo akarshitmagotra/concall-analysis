@@ -1,0 +1,26 @@
+{
+  "PRIVI": {
+    "name": "Privi Speciality Chemicals",
+    "bse_scrip": "530117",
+    "nse_symbol": "PRIVISCL",
+    "screener_slug": "PRIVISCL",
+    "sector": "Specialty Chemicals",
+    "ir_annual_reports_url": "https://privi.com/investor-relations/reports/annual-report-pscl-subsidiaries"
+  },
+  "MANORAMA": {
+    "name": "Manorama Industries",
+    "bse_scrip": "541974",
+    "nse_symbol": "MANORAMA",
+    "screener_slug": "MANORAMA",
+    "sector": "Specialty Fats & Edible Oils",
+    "ir_annual_reports_url": "https://manoramagroup.co.in/investors-annual-report"
+  },
+  "MARKS": {
+    "name": "Marksans Pharma",
+    "bse_scrip": "524404",
+    "nse_symbol": "MARKSANS",
+    "screener_slug": "MARKSANS",
+    "sector": "Pharmaceuticals",
+    "ir_annual_reports_url": "https://www.marksanspharma.com/annual-reports.html"
+  }
+}
