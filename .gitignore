@@ -12,12 +12,17 @@ wheels/
 # Secrets and local env
 .env
 .env.*
+!.env.example
 
 # Local databases and generated artifacts
 chroma_db/
 fin/
 conalls/
 concalls/
+annual_reports/
+
+# Screener.in Playwright session state (contains live auth cookies)
+.screener_session.json
 
 # Local logs / traces
 *.jsonl
