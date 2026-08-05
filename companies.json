@@ -22,5 +22,295 @@
     "screener_slug": "MARKSANS",
     "sector": "Pharmaceuticals",
     "ir_annual_reports_url": "https://www.marksanspharma.com/annual-reports.html"
+  },
+  "ASIANPAINT": {
+    "name": "Asian Paints",
+    "bse_scrip": "500820",
+    "nse_symbol": "ASIANPAINT",
+    "screener_slug": "ASIANPAINT",
+    "sector": "Paints"
+  },
+  "PIDILITIND": {
+    "name": "Pidilite Industries",
+    "bse_scrip": "500331",
+    "nse_symbol": "PIDILITIND",
+    "screener_slug": "PIDILITIND",
+    "sector": "Adhesives & Sealants"
+  },
+  "SRF": {
+    "name": "SRF",
+    "bse_scrip": "503806",
+    "nse_symbol": "SRF",
+    "screener_slug": "SRF",
+    "sector": "Diversified Chemicals",
+    "notes": "Three segments: Chemicals (fluorochemicals/specialty — largest & highest-margin), Packaging Films, Technical Textiles."
+  },
+  "BERGEPAINT": {
+    "name": "Berger Paints India",
+    "bse_scrip": "509480",
+    "nse_symbol": "BERGEPAINT",
+    "screener_slug": "BERGEPAINT",
+    "sector": "Paints"
+  },
+  "NAVINFLUOR": {
+    "name": "Navin Fluorine International",
+    "bse_scrip": "532504",
+    "nse_symbol": "NAVINFLUOR",
+    "screener_slug": "NAVINFLUOR",
+    "sector": "Fluorochemicals"
+  },
+  "HSCL": {
+    "name": "Himadri Speciality Chemical",
+    "bse_scrip": "500184",
+    "nse_symbol": "HSCL",
+    "screener_slug": "HSCL",
+    "sector": "Carbon Black",
+    "notes": "Also India's largest coal tar pitch producer; expanding into battery anode/cathode materials. Company's own segment name is 'Carbon Materials and Chemicals'."
+  },
+  "SUMICHEM": {
+    "name": "Sumitomo Chemical India",
+    "bse_scrip": "542920",
+    "nse_symbol": "SUMICHEM",
+    "screener_slug": "SUMICHEM",
+    "sector": "Agrochemicals"
+  },
+  "DEEPAKNTR": {
+    "name": "Deepak Nitrite",
+    "bse_scrip": "506401",
+    "nse_symbol": "DEEPAKNTR",
+    "screener_slug": "DEEPAKNTR",
+    "sector": "Basic Chemicals",
+    "notes": "Dominant segment is Phenolics (Phenol/Acetone/Cumene, ~68% of revenue); remainder is Advanced Intermediates. Exchange sector tag is 'Commodity Chemicals'."
+  },
+  "AETHER": {
+    "name": "Aether Industries",
+    "bse_scrip": "543534",
+    "nse_symbol": "AETHER",
+    "screener_slug": "AETHER",
+    "sector": "Specialty Chemicals"
+  },
+  "DEEPAKFERT": {
+    "name": "Deepak Fertilisers and Petrochemicals Corporation",
+    "bse_scrip": "500645",
+    "nse_symbol": "DEEPAKFERT",
+    "screener_slug": "DEEPAKFERT",
+    "sector": "Fertilisers & Industrial Chemicals",
+    "notes": "Roughly dual-segment: Chemicals (nitric acid, mining chemicals, IPA, ~50% of FY25 revenue) and Fertilisers (~50%)."
+  },
+  "ATUL": {
+    "name": "Atul",
+    "bse_scrip": "500027",
+    "nse_symbol": "ATUL",
+    "screener_slug": "ATUL",
+    "sector": "Diversified Chemicals"
+  },
+  "AARTIIND": {
+    "name": "Aarti Industries",
+    "bse_scrip": "524208",
+    "nse_symbol": "AARTIIND",
+    "screener_slug": "AARTIIND",
+    "sector": "Specialty Chemicals"
+  },
+  "BASF": {
+    "name": "BASF India",
+    "bse_scrip": "500042",
+    "nse_symbol": "BASF",
+    "screener_slug": "BASF",
+    "sector": "Diversified Chemicals"
+  },
+  "KANSAINER": {
+    "name": "Kansai Nerolac Paints",
+    "bse_scrip": "500165",
+    "nse_symbol": "KANSAINER",
+    "screener_slug": "KANSAINER",
+    "sector": "Paints"
+  },
+  "PARADEEP": {
+    "name": "Paradeep Phosphates",
+    "bse_scrip": "543530",
+    "nse_symbol": "PARADEEP",
+    "screener_slug": "PARADEEP",
+    "sector": "Fertilizers"
+  },
+  "PCBL": {
+    "name": "PCBL Chemical",
+    "bse_scrip": "506590",
+    "nse_symbol": "PCBL",
+    "screener_slug": "PCBL",
+    "sector": "Carbon Black",
+    "notes": "Formerly Phillips Carbon Black Ltd, then PCBL Ltd; renamed PCBL Chemical Ltd on NSE effective Jan 20, 2025. Ticker/slug unchanged throughout."
+  },
+  "INGREVIA": {
+    "name": "Jubilant Ingrevia",
+    "bse_scrip": "543271",
+    "nse_symbol": "JUBLINGREA",
+    "screener_slug": "JUBLINGREA",
+    "sector": "Specialty Chemicals"
+  },
+  "ALKYLAMINE": {
+    "name": "Alkyl Amines Chemicals",
+    "bse_scrip": "506767",
+    "nse_symbol": "ALKYLAMINE",
+    "screener_slug": "ALKYLAMINE",
+    "sector": "Aliphatic Amines"
+  },
+  "ELANTAS": {
+    "name": "Elantas Beck India",
+    "bse_scrip": "500123",
+    "nse_symbol": "ELANTAS",
+    "screener_slug": "ELANTAS",
+    "sector": "Electrical Insulation Materials",
+    "notes": "UNVERIFIED — NSE symbol conflicts across sources. nseindia.com's get-quote URL, Kotak Neo, HDFC Securities, and Trendlyne point to ELANTAS (used here); BSE's alternate URL slug plus 5paisa/moneyworks4me/businesstoday show DRBECK, likely a legacy symbol from the pre-rename name 'Beck India'/'Dr. Beck & Co'. BSE scrip 500123 is undisputed. Recommend a direct check against NSE's live symbol master before relying on this."
+  },
+  "CLEAN": {
+    "name": "Clean Science and Technology",
+    "bse_scrip": "543318",
+    "nse_symbol": "CLEAN",
+    "screener_slug": "CLEAN",
+    "sector": "Specialty Chemicals"
+  },
+  "BALAMINES": {
+    "name": "Balaji Amines",
+    "bse_scrip": "530999",
+    "nse_symbol": "BALAMINES",
+    "screener_slug": "BALAMINES",
+    "sector": "Amines & Specialty Chemicals"
+  },
+  "NEOGEN": {
+    "name": "Neogen Chemicals",
+    "bse_scrip": "542665",
+    "nse_symbol": "NEOGEN",
+    "screener_slug": "NEOGEN",
+    "sector": "Bromine & Lithium Chemicals"
+  },
+  "LXCHEM": {
+    "name": "Laxmi Organic Industries",
+    "bse_scrip": "543277",
+    "nse_symbol": "LXCHEM",
+    "screener_slug": "LXCHEM",
+    "sector": "Acetyl Intermediates"
+  },
+  "YASHO": {
+    "name": "Yasho Industries",
+    "bse_scrip": "541167",
+    "nse_symbol": "YASHO",
+    "screener_slug": "YASHO",
+    "sector": "Aroma Chemicals"
+  },
+  "GUJALKALI": {
+    "name": "Gujarat Alkalies and Chemicals",
+    "bse_scrip": "530001",
+    "nse_symbol": "GUJALKALI",
+    "screener_slug": "GUJALKALI",
+    "sector": "Chlor-Alkali Chemicals"
+  },
+  "FCL": {
+    "name": "Fineotex Chemical",
+    "bse_scrip": "533333",
+    "nse_symbol": "FCL",
+    "screener_slug": "FCL",
+    "sector": "Textile Chemicals"
+  },
+  "RALLIS": {
+    "name": "Rallis India",
+    "bse_scrip": "500355",
+    "nse_symbol": "RALLIS",
+    "screener_slug": "RALLIS",
+    "sector": "Agrochemicals"
+  },
+  "TATVA": {
+    "name": "Tatva Chintan Pharma Chem",
+    "bse_scrip": "543321",
+    "nse_symbol": "TATVA",
+    "screener_slug": "TATVA",
+    "sector": "Specialty Chemicals",
+    "notes": "Genuinely diversified across 4 product lines (SDA, PASC, PTC, ESS) with no single dominant category."
+  },
+  "BHAGCHEM": {
+    "name": "Bhagiradha Chemicals & Industries",
+    "bse_scrip": "531719",
+    "nse_symbol": "BHAGCHEM",
+    "screener_slug": "BHAGCHEM",
+    "sector": "Agrochemicals"
+  },
+  "BEPL": {
+    "name": "Bhansali Engineering Polymers",
+    "bse_scrip": "500052",
+    "nse_symbol": "BEPL",
+    "screener_slug": "BEPL",
+    "sector": "ABS Resins"
+  },
+  "NOCIL": {
+    "name": "Nocil",
+    "bse_scrip": "500730",
+    "nse_symbol": "NOCIL",
+    "screener_slug": "NOCIL",
+    "sector": "Rubber Chemicals"
+  },
+  "SHKELKAR": {
+    "name": "SH Kelkar and Company",
+    "bse_scrip": "539450",
+    "nse_symbol": "SHK",
+    "screener_slug": "SHK",
+    "sector": "Fragrances & Flavours"
+  },
+  "PAUSHAK": {
+    "name": "Paushak",
+    "bse_scrip": "532742",
+    "nse_symbol": "PAUSHAKLTD",
+    "screener_slug": "PAUSHAKLTD",
+    "sector": "Specialty Chemicals"
+  },
+  "INDOKEM": {
+    "name": "Indokem",
+    "bse_scrip": "504092",
+    "nse_symbol": "INDOKEM",
+    "screener_slug": "504092",
+    "sector": "Dyes & Textile Chemicals",
+    "notes": "UNVERIFIED screener_slug — screener.in appears to key this company by numeric BSE code (504092) rather than NSE symbol INDOKEM, based on convergent site:screener.in search results (never surfaced /company/INDOKEM/), not a direct page load (screener.in was unreachable). Spot-check before first use."
+  },
+  "VIDHI": {
+    "name": "Vidhi Specialty Food Ingredients",
+    "bse_scrip": "531717",
+    "nse_symbol": "VIDHIING",
+    "screener_slug": "VIDHIING",
+    "sector": "Food Colours"
+  },
+  "IGPL": {
+    "name": "IG Petrochemicals",
+    "bse_scrip": "500199",
+    "nse_symbol": "IGPL",
+    "screener_slug": "IGPL",
+    "sector": "Phthalic Anhydride"
+  },
+  "PUNJABCHEM": {
+    "name": "Punjab Chemicals & Crop Protection",
+    "bse_scrip": "506618",
+    "nse_symbol": "PUNJABCHEM",
+    "screener_slug": "PUNJABCHEM",
+    "sector": "Agrochemicals"
+  },
+  "FAIRCHEMOR": {
+    "name": "Fairchem Organics",
+    "bse_scrip": "543252",
+    "nse_symbol": "FAIRCHEMOR",
+    "screener_slug": "FAIRCHEMOR",
+    "sector": "Oleochemicals",
+    "notes": "Demerged from the same original entity as Privi Speciality Chemicals (both ex-Fairchem Speciality Ltd) — distinct company, distinct scrip/symbol from PRIVI."
+  },
+  "AMAL": {
+    "name": "Amal",
+    "bse_scrip": "506597",
+    "nse_symbol": "AMAL",
+    "screener_slug": "506597",
+    "sector": "Sulphuric Acid",
+    "notes": "UNVERIFIED screener_slug — screener.in appears to key this company by numeric BSE code (506597) rather than NSE symbol AMAL, based on convergent site:screener.in search results, not a direct page load (screener.in was unreachable). NSE symbol/listing itself is well-corroborated. Spot-check before first use."
+  },
+  "BHAGERIA": {
+    "name": "Bhageria Industries",
+    "bse_scrip": "530803",
+    "nse_symbol": "BHAGERIA",
+    "screener_slug": "BHAGERIA",
+    "sector": "Dye Intermediates"
   }
 }
